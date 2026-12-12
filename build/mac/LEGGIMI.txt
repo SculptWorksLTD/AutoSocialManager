@@ -1,4 +1,4 @@
-AutoSocialManager - social media manager automatico per più attività
+AutoSocialManager - social media manager e webmaster automatico per più attività
 "Tu registri, lui fa tutto il resto."
 
 INSTALLAZIONE
@@ -8,6 +8,10 @@ PRIMO AVVIO
 Sul Mac di casa scegli "Il computer principale" e crea il tuo account.
 Sugli altri computer (es. PC dell'officina) scegli "Un computer che si collega al principale" e scrivi l'indirizzo che trovi
 sul principale in Impostazioni → Accesso da telefono e altri computer (serve Tailscale acceso su tutti e due).
+
+SITO WEB
+Scheda "Sito web" di ogni attività: crea il sito, modificalo con l'editor o chiedendolo all'app, e lui lo pubblica,
+lo protegge e tiene aggiornate le parti legali da solo.
 
 La guida completa è dentro il programma: menu Guida.
 
