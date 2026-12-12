@@ -1,0 +1,14 @@
+AutoSocialManager - social media manager automatico per più attività
+"Tu registri, lui fa tutto il resto."
+
+INSTALLAZIONE
+Apri AutoSocialManager-Installer.pkg e premi Continua e Installa. AutoSocialManager si apre da solo, si avvia all'accensione e si aggiorna da solo.
+
+PRIMO AVVIO
+Sul Mac di casa scegli "Il computer principale" e crea il tuo account.
+Sugli altri computer (es. PC dell'officina) scegli "Un computer che si collega al principale" e scrivi l'indirizzo che trovi
+sul principale in Impostazioni → Accesso da telefono e altri computer (serve Tailscale acceso su tutti e due).
+
+La guida completa è dentro il programma: menu Guida.
+
+© Enrico Migliorati IU1MVI - tutti i diritti riservati.

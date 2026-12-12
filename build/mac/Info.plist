@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>AutoSocialManager</string>
+  <key>CFBundleDisplayName</key><string>AutoSocialManager</string>
+  <key>CFBundleIdentifier</key><string>it.iu1mvi.autosocialmanager</string>
+  <key>CFBundleExecutable</key><string>AutoSocialManager</string>
+  <key>CFBundleIconFile</key><string>AutoSocialManager</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.3.1</string>
+  <key>CFBundleVersion</key><string>0.3.1</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>AutoSocialManager usa fotocamera e microfono per registrare i contenuti.</string>
+  <key>NSCameraUsageDescription</key><string>AutoSocialManager usa la fotocamera per registrare i contenuti.</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© Enrico Migliorati IU1MVI - tutti i diritti riservati</string>
+</dict>
+</plist>

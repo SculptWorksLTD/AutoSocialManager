@@ -1,0 +1,69 @@
+# Assembla, firma (firma locale ad-hoc), prova e pubblica AutoSocialManager quando cambia VERSION.
+# Qui c'è solo il programma compilato, nessun sorgente. Gira su un Mac di GitHub (gratis per repo pubbliche).
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App firmata
+        run: |
+          V="$(tr -d ' \r\n' < VERSION)"; echo "V=$V" >> "$GITHUB_ENV"
+          mkdir -p out root/Applications
+          A=root/Applications/AutoSocialManager.app/Contents
+          mkdir -p "$A/MacOS" "$A/Resources"
+          cp build/AutoSocialManager-macos-arm64 "$A/MacOS/AutoSocialManager"; chmod +x "$A/MacOS/AutoSocialManager"
+          cp build/mac/Info.plist "$A/Info.plist"; cp build/mac/AutoSocialManager.icns "$A/Resources/"
+          xattr -cr root/Applications/AutoSocialManager.app
+          codesign --force --deep --sign - root/Applications/AutoSocialManager.app
+          codesign --verify --deep --strict --verbose=2 root/Applications/AutoSocialManager.app
+          cp build/AutoSocialManager-macos-arm64 out/ && codesign --force --sign - out/AutoSocialManager-macos-arm64
+      - name: Prova di avvio su Mac vero (avvio, risposta, clic sul Dock)
+        run: |
+          L=~/Library/Application\ Support/AutoSocialManager/autosocialmanager.log
+          sudo cp -R root/Applications/AutoSocialManager.app /Applications/
+          open -a /Applications/AutoSocialManager.app
+          ok=0; for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8440/api/ping && { ok=1; break; }; done
+          echo
+          [ $ok = 1 ] || { echo "::error::non risponde"; cat "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log"; exit 1; }
+          sleep 3; pgrep -f AutoSocialManager.app/Contents/MacOS/AutoSocialManager || { echo "::error::chiuso dopo l'avvio"; exit 1; }
+          open -a /Applications/AutoSocialManager.app; sleep 4
+          cat "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log"
+          grep -q "barra dei menu pronta" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::icona in alto non creata"; exit 1; }
+          grep -q "finestra pronta" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::la finestra dell'app non si apre"; exit 1; }
+          grep -q "riapertura dal Dock" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::il clic sul Dock non apre niente"; exit 1; }
+          curl -s http://127.0.0.1:8440/api/state > selftest.json || echo '{"stato":"non riuscito"}' > selftest.json
+          cat selftest.json
+          pkill -f AutoSocialManager.app/Contents/MacOS/AutoSocialManager; sleep 1
+          sudo rm -rf /Applications/AutoSocialManager.app "$HOME/Library/Application Support/AutoSocialManager"
+      - name: Installatore .pkg
+        run: |
+          pkgbuild --analyze --root root comp.plist
+          plutil -replace 0.BundleIsRelocatable -bool NO comp.plist
+          pkgbuild --root root --component-plist comp.plist --scripts build/mac/scripts \
+            --identifier it.iu1mvi.autosocialmanager --version "$V" --install-location / comp.pkg
+          productbuild --package comp.pkg out/AutoSocialManager-Installer.pkg
+          cp build/AutoSocialManager-windows-amd64.exe out/
+          (cd out && shasum -a 256 * > SHA256SUMS.txt)
+      - name: Release (resta solo l'ultima)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --title "AutoSocialManager $V" \
+            --notes "AutoSocialManager $V. Mac con chip Apple: scarica e apri AutoSocialManager-Installer.pkg. PC Windows: scarica AutoSocialManager-windows-amd64.exe e aprilo. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
+
+          Prova automatica sul Mac di build: $(cat selftest.json 2>/dev/null)"
+          for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            [ "$t" != "v$V" ] && gh release delete "$t" --yes --cleanup-tag || true
+          done
