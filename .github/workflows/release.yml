@@ -22,12 +22,15 @@ jobs:
           mkdir -p out root/Applications
           A=root/Applications/AutoSocialManager.app/Contents
           mkdir -p "$A/MacOS" "$A/Resources"
-          cp build/AutoSocialManager-macos-arm64 "$A/MacOS/AutoSocialManager"; chmod +x "$A/MacOS/AutoSocialManager"
+          # app universale: un solo programma per Mac con chip Apple e Mac Intel
+          lipo -create build/AutoSocialManager-macos-arm64 build/AutoSocialManager-macos-amd64 -output "$A/MacOS/AutoSocialManager"; chmod +x "$A/MacOS/AutoSocialManager"
+          lipo -info "$A/MacOS/AutoSocialManager"
           cp build/mac/Info.plist "$A/Info.plist"; cp build/mac/AutoSocialManager.icns "$A/Resources/"
           xattr -cr root/Applications/AutoSocialManager.app
           codesign --force --deep --sign - root/Applications/AutoSocialManager.app
           codesign --verify --deep --strict --verbose=2 root/Applications/AutoSocialManager.app
-          cp build/AutoSocialManager-macos-arm64 out/ && codesign --force --sign - out/AutoSocialManager-macos-arm64
+          cp build/AutoSocialManager-macos-arm64 build/AutoSocialManager-macos-amd64 out/
+          codesign --force --sign - out/AutoSocialManager-macos-arm64; codesign --force --sign - out/AutoSocialManager-macos-amd64
       - name: Prova di avvio su Mac vero (avvio, risposta, clic sul Dock)
         run: |
           L=~/Library/Application\ Support/AutoSocialManager/autosocialmanager.log
@@ -44,6 +47,14 @@ jobs:
           grep -q "riapertura dal Dock" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::il clic sul Dock non apre niente"; exit 1; }
           curl -s http://127.0.0.1:8440/api/state > selftest.json || echo '{"stato":"non riuscito"}' > selftest.json
           cat selftest.json
+          # versione Intel: prova con Rosetta se il Mac di build ce l'ha
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            pkill -f AutoSocialManager.app/Contents/MacOS/AutoSocialManager; sleep 2
+            arch -x86_64 /Applications/AutoSocialManager.app/Contents/MacOS/AutoSocialManager >/dev/null 2>&1 &
+            ok=0; for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8440/api/ping && { ok=1; break; }; done
+            [ $ok = 1 ] || { echo "::error::la versione Intel non risponde"; exit 1; }
+            echo " (Intel ok)"
+          fi
           pkill -f AutoSocialManager.app/Contents/MacOS/AutoSocialManager; sleep 1
           sudo rm -rf /Applications/AutoSocialManager.app "$HOME/Library/Application Support/AutoSocialManager"
       - name: Installatore .pkg
@@ -61,7 +72,7 @@ jobs:
         run: |
           gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$V" out/* --target "$GITHUB_SHA" --title "AutoSocialManager $V" \
-            --notes "AutoSocialManager $V. Mac con chip Apple: scarica e apri AutoSocialManager-Installer.pkg. PC Windows: scarica AutoSocialManager-windows-amd64.exe e aprilo. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
+            --notes "AutoSocialManager $V. Mac (chip Apple e Intel): scarica e apri AutoSocialManager-Installer.pkg. PC Windows: scarica AutoSocialManager-windows-amd64.exe e aprilo. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
 
           Prova automatica sul Mac di build: $(cat selftest.json 2>/dev/null)"
           for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
