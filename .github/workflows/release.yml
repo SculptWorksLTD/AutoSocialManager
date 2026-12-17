@@ -25,6 +25,9 @@ jobs:
           # app universale: un solo programma per Mac con chip Apple e Mac Intel
           lipo -create build/AutoSocialManager-macos-arm64 build/AutoSocialManager-macos-amd64 -output "$A/MacOS/AutoSocialManager"; chmod +x "$A/MacOS/AutoSocialManager"
           lipo -info "$A/MacOS/AutoSocialManager"
+          # la versione Intel deve partire anche su macOS 10.15 Catalina (MacBook vecchi)
+          MINOS=$(otool -l build/AutoSocialManager-macos-amd64 | awk '/LC_BUILD_VERSION/{f=1} f&&/minos/{print $2; exit} /LC_VERSION_MIN_MACOSX/{g=1} g&&/version/{print $2; exit}'); echo "Intel minimo macOS: $MINOS"
+          case "$MINOS" in 10.*) ;; *) echo "::error::la versione Intel richiede macOS $MINOS: non parte su Catalina"; exit 1;; esac
           cp build/mac/Info.plist "$A/Info.plist"; cp build/mac/AutoSocialManager.icns "$A/Resources/"
           xattr -cr root/Applications/AutoSocialManager.app
           codesign --force --deep --sign - root/Applications/AutoSocialManager.app
@@ -72,7 +75,7 @@ jobs:
         run: |
           gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$V" out/* --target "$GITHUB_SHA" --title "AutoSocialManager $V" \
-            --notes "AutoSocialManager $V. Mac (chip Apple e Intel): scarica e apri AutoSocialManager-Installer.pkg. PC Windows: scarica AutoSocialManager-windows-amd64.exe e aprilo. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
+            --notes "AutoSocialManager $V. Mac (chip Apple e Intel, anche macOS 10.15 Catalina): scarica e apri AutoSocialManager-Installer.pkg. PC Windows: scarica AutoSocialManager-windows-amd64.exe e aprilo. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
 
           Prova automatica sul Mac di build: $(cat selftest.json 2>/dev/null)"
           for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
