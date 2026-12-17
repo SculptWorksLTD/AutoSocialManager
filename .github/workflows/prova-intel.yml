@@ -1,0 +1,15 @@
+name: Prova Intel
+on: workflow_dispatch
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avvio della versione Intel e pagina principale
+        run: |
+          uname -m; sw_vers
+          chmod +x build/AutoSocialManager-macos-amd64
+          build/AutoSocialManager-macos-amd64 -silent > out.txt 2>&1 &
+          for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8440/api/ping && break; done; echo
+          for u in / /index.html /app.js /api/state; do echo "$u -> $(curl -s -o /tmp/b -w '%{http_code} %{content_type}' http://127.0.0.1:8440$u)"; head -c 200 /tmp/b; echo; done
+          cat out.txt; cat "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || true
