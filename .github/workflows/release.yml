@@ -48,6 +48,7 @@ jobs:
           grep -q "barra dei menu pronta" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::icona in alto non creata"; exit 1; }
           grep -q "finestra pronta" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::la finestra dell'app non si apre"; exit 1; }
           grep -q "riapertura dal Dock" "$HOME/Library/Application Support/AutoSocialManager/autosocialmanager.log" || { echo "::error::il clic sul Dock non apre niente"; exit 1; }
+          curl -fs http://127.0.0.1:8440/ | grep -qi "<html" || { echo "::error::la pagina principale non si apre"; exit 1; }
           curl -s http://127.0.0.1:8440/api/state > selftest.json || echo '{"stato":"non riuscito"}' > selftest.json
           cat selftest.json
           # versione Intel: prova con Rosetta se il Mac di build ce l'ha
@@ -56,6 +57,7 @@ jobs:
             arch -x86_64 /Applications/AutoSocialManager.app/Contents/MacOS/AutoSocialManager >/dev/null 2>&1 &
             ok=0; for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8440/api/ping && { ok=1; break; }; done
             [ $ok = 1 ] || { echo "::error::la versione Intel non risponde"; exit 1; }
+            curl -fs http://127.0.0.1:8440/ | grep -qi "<html" || { echo "::error::versione Intel: la pagina principale non si apre"; exit 1; }
             echo " (Intel ok)"
           fi
           pkill -f AutoSocialManager.app/Contents/MacOS/AutoSocialManager; sleep 1
