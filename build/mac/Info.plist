@@ -8,8 +8,8 @@
   <key>CFBundleExecutable</key><string>AutoSocialManager</string>
   <key>CFBundleIconFile</key><string>AutoSocialManager</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.13.17</string>
-  <key>CFBundleVersion</key><string>0.13.17</string>
+  <key>CFBundleShortVersionString</key><string>0.13.18</string>
+  <key>CFBundleVersion</key><string>0.13.18</string>
   <key>LSMinimumSystemVersion</key><string>10.15</string>
   <key>LSUIElement</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>AutoSocialManager usa fotocamera e microfono per registrare i contenuti.</string>
