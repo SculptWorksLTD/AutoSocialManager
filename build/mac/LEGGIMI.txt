@@ -8,6 +8,12 @@ PRIMO AVVIO
 Sul Mac di casa scegli "Il computer principale" e crea il tuo account.
 Sugli altri computer (es. PC dell'officina) scegli "Un computer che si collega al principale" e scrivi l'indirizzo che trovi
 sul principale in Impostazioni → Accesso da telefono e altri computer (serve Tailscale acceso su tutti e due).
+Sul computer principale la "Procedura guidata: altro computer o telefono" (Impostazioni → Generale) fa tutto passo per passo.
+Senza nessuna attività il programma parte con il benvenuto e il tutorial; "Ricomincia da zero" è in Impostazioni → Dati.
+
+RECENSIONI
+Se l'attività è collegata a FerroGest o a ViViApp, sono loro a chiedere le recensioni ai clienti: AutoSocialManager
+lascia spente le sue richieste e ti avvisa se le riaccendi, così il cliente non le riceve due volte.
 
 SITO WEB
 Scheda "Sito web" di ogni attività: crea il sito, modificalo con l'editor o chiedendolo all'app, e lui lo pubblica,
